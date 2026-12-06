@@ -1,4 +1,4 @@
-// error: method amount in trait Priced cannot be accessed
+// error: package clinic.billing.pricing is declared in module clinic.billing, which does not export it to module clinic.app
 package clinic.app
 
 import clinic.billing.{Receipt, Refund}

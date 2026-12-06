@@ -25,10 +25,10 @@ The shape follows nipafx/demo-jpms-monitor (one application, one feature per mod
 
 ## Running it
 
-Publish scalac from retronym/scala#798 (the `-Yjpms` branch plus its `ct.sym` fixes):
+Publish scalac from retronym/scala#799 (the `-Yjpms` branch, its `ct.sym` fixes, and the fix this build led to):
 
 ```bash
-sbt 'set Global / baseVersionSuffix := "jpms-3a3ddd2"' publishLocal
+sbt 'set Global / baseVersionSuffix := "jpms-b2a57d9"' publishLocal
 ```
 
 Then, here (sbt 1.12, JDK 17+; `-Dscala.version=...` selects another scalac):
@@ -48,15 +48,15 @@ Each file under `break/app` is one more source for module `clinic.app`, and its 
 | `HiddenPackage` | Uses `clinic.owners.internal` | "which does not export it", suggests `--add-exports` | same explanation |
 | `QualifiedExport` | Uses `clinic.owners.spi`, exported to `clinic.visits` | "which does not export it to module clinic.app" | same explanation |
 | `MissingRequires` | Uses `clinic.text`, which only `clinic.reporting` requires | "but module clinic.app does not read it", suggests `requires` | same explanation |
-| `LeakedSupertype` | Calls a member through an inferred type from `clinic.billing.pricing` | rejected, with the wrong explanation (below) | "which does not export it to module clinic.app" |
+| `LeakedSupertype` | Calls a member through an inferred type from `clinic.billing.pricing` | "which does not export it to module clinic.app" | same explanation |
 
 ## Findings
 
-- **scalac explains `LeakedSupertype` wrongly.** `List(receipt, refund).map(_.amount)` infers `Product with Priced with Serializable`. scalac rejects the call, as javac does, but says "package clinic.billing is declared in the unnamed module, but module clinic.app does not read it" and suggests `--add-reads clinic.app=ALL-UNNAMED`. The package is `clinic.billing.pricing`, in module `clinic.billing`, and the fix is an export.
+- **scalac explained `LeakedSupertype` wrongly, and could reject valid code the same way.** `List(receipt, refund).map(_.amount)` infers `Product with Priced with Serializable`. The compound type was checked as if it were a class of the unnamed module, so the message blamed `clinic.billing` and suggested `--add-reads clinic.app=ALL-UNNAMED`. Fixed in retronym/scala#799.
 - **An optional automatic module is never absent while it is on the module path.** `clinic.reporting` has `requires static clinic.labels`, but once one automatic module is resolved every observable one is, and `scala.library` is automatic. `acceptance` leaves the jar off the module path to run without it.
 - **No jlink image.** `jlink` refuses automatic modules, so an application that reads `scala.library` can't be linked until the library has a module declaration.
 - **javac warns where scalac is silent**: `requires transitive` of an automatic module (`scala.library`), and a qualified export to a module that is not on the module path (`clinic.visits` while compiling `clinic.owners`).
-- **A two-part version suffix needs `scalaBinaryVersion`.** sbt takes `2.13.19-jpms-3a3ddd2` for a full-version cross build and looks for `munit_2.13.19-jpms-3a3ddd2`.
+- **A two-part version suffix needs `scalaBinaryVersion`.** sbt takes `2.13.19-jpms-b2a57d9` for a full-version cross build and looks for `munit_2.13.19-jpms-b2a57d9`.
 
 ## Not covered yet
 

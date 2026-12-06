@@ -3,7 +3,7 @@
 
 import java.io.File.pathSeparator
 
-ThisBuild / scalaVersion := sys.props.getOrElse("scala.version", "2.13.19-jpms-3a3ddd2")
+ThisBuild / scalaVersion := sys.props.getOrElse("scala.version", "2.13.19-jpms-b2a57d9")
 ThisBuild / scalaBinaryVersion := "2.13"
 ThisBuild / fork := true
 
