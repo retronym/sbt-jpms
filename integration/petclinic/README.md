@@ -25,7 +25,7 @@ The shape follows nipafx/demo-jpms-monitor (one application, one feature per mod
 
 ## Running it
 
-Publish scalac from retronym/scala#799 (the `-Yjpms` branch, its `ct.sym` fixes, and the fix this build led to):
+Publish scalac from retronym/scala#798 (the `-Yjpms` branch, its `ct.sym` fixes, and the fix this build led to):
 
 ```bash
 sbt 'set Global / baseVersionSuffix := "jpms-b2a57d9"' publishLocal
@@ -52,7 +52,7 @@ Each file under `break/app` is one more source for module `clinic.app`, and its 
 
 ## Findings
 
-- **scalac explained `LeakedSupertype` wrongly, and could reject valid code the same way.** `List(receipt, refund).map(_.amount)` infers `Product with Priced with Serializable`. The compound type was checked as if it were a class of the unnamed module, so the message blamed `clinic.billing` and suggested `--add-reads clinic.app=ALL-UNNAMED`. Fixed in retronym/scala#799.
+- **scalac explained `LeakedSupertype` wrongly, and could reject valid code the same way.** `List(receipt, refund).map(_.amount)` infers `Product with Priced with Serializable`. The compound type was checked as if it were a class of the unnamed module, so the message blamed `clinic.billing` and suggested `--add-reads clinic.app=ALL-UNNAMED`. Fixed in retronym/scala#798.
 - **An optional automatic module is never absent while it is on the module path.** `clinic.reporting` has `requires static clinic.labels`, but once one automatic module is resolved every observable one is, and `scala.library` is automatic. `acceptance` leaves the jar off the module path to run without it.
 - **No jlink image.** `jlink` refuses automatic modules, so an application that reads `scala.library` can't be linked until the library has a module declaration.
 - **javac warns where scalac is silent**: `requires transitive` of an automatic module (`scala.library`), and a qualified export to a module that is not on the module path (`clinic.visits` while compiling `clinic.owners`).
